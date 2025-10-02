@@ -109,21 +109,22 @@ fun WebViewScreen() {
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                             val url = request?.url?.toString() ?: ""
-                            if (url.startsWith("intent://")) {
-                                try {
-                                    val intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
-                                    if (intent.resolveActivity(context.packageManager) != null) {
-                                        context.startActivity(intent)
-                                    } else {
-                                        val fallbackUrl = intent.getStringExtra("browser_fallback_url")
-                                        if (fallbackUrl != null) {
-                                            view?.loadUrl(fallbackUrl)
-                                        }
-                                    }
-                                } catch (_: Exception) { }
-                                return true
+                            if (!url.startsWith("intent://play.google.com/")) {
+                                return false
                             }
-                            return false
+                            
+                            try {
+                                val intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
+                                if (intent.resolveActivity(context.packageManager) != null) {
+                                    context.startActivity(intent)
+                                } else {
+                                    val fallbackUrl = intent.getStringExtra("browser_fallback_url")
+                                    if (fallbackUrl != null) {
+                                        view?.loadUrl(fallbackUrl)
+                                    }
+                                }
+                            } catch (_: Exception) { }
+                            return true
                         }
                     }
                     settings.javaScriptEnabled = true

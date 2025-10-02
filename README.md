@@ -3,7 +3,7 @@
 This is a sample Android app demonstrating how to handle Play Store links (and other `intent://` URLs) in an embedded WebView, specifically for the [Evive](https://www.getevive.com) app.
 
 ## Features
-
+****
 - **Two WebViews for Comparison**
   - **Default WebView:** Shows what happens when you do not handle `intent://` links (they fail to open).
   - **Custom WebView:** Demonstrates how to intercept and handle `intent://` links, allowing Play Store links (and other app intents) to open correctly.
@@ -33,20 +33,22 @@ Many apps embed web content, but Play Store links (and other app links) often us
 ```kotlin
 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
     val url = request?.url?.toString() ?: ""
-    if (url.startsWith("intent://")) {
-        try {
-            val intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
-            if (intent.resolveActivity(context.packageManager) != null) {
-                context.startActivity(intent)
-            } else {
-                val fallbackUrl = intent.getStringExtra("browser_fallback_url")
-                if (fallbackUrl != null) {
-                    view?.loadUrl(fallbackUrl)
-                }
-            }
-        } catch (_: Exception) { }
-        return true
+    if (!url.startsWith("intent://play.google.com/")) {
+        return false
     }
-    return false
+    
+    try {
+        val intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
+        if (intent.resolveActivity(context.packageManager) != null) {
+            context.startActivity(intent)
+        } else {
+            val fallbackUrl = intent.getStringExtra("browser_fallback_url")
+            if (fallbackUrl != null) {
+                view?.loadUrl(fallbackUrl)
+            }
+        }
+    } catch (_: Exception) { }
+    return true
 }
 ```
+
